@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mizaç Testi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool for a student project, calm and exact
+   IDEA the classical four-quality circle (hot/cold, moist/dry, four humours) from Islamic medicine manuscripts, set like İznik tilework
+   PICTURE the mizaç circle: four humour quadrants, a marker that moves with every answer and lands on the result
+   COLOUR white ground, cobalt band, humour colours: blood red, saffron, pale water blue, indigo; coral accent
+   TYPE Literata for titles, Source Sans 3 for text
+   LAYOUT laptop: question card left, live circle right; phone: title, small circle, question */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1530);--ink:light-dark(#121a33,#eef1fa);--mut:light-dark(#4a5470,#aab3cc);--cob:light-dark(#1f3c88,#2a4ba8);--tq:light-dark(#127f86,#3cc0c4);--cor:light-dark(#c8372d,#ff7a6b);--sf:light-dark(#f3f5fb,#16204a);--ln:light-dark(#d7dcea,#2c3766)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,Georgia,serif;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(26px,3.4vw,36px)}
+h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 10px}
+a{color:var(--tq)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+header.band{background:var(--cob);color:#fff;padding-block:22px}
+header .wrap{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 18px}
+header h1{font-size:clamp(28px,4vw,40px)}
+header p{margin:0;opacity:.9}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.fig{position:relative;aspect-ratio:1/1;max-height:560px;width:100%}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.side{position:sticky;top:12px}
+.panel{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:clamp(16px,3vw,28px)}
+.warn{border-left:4px solid var(--cor);background:color-mix(in srgb,var(--cor) 9%,var(--bg));padding:12px 14px;border-radius:8px;font-size:15px}
+label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}
+input,select{font:inherit;font-size:16px;width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--ink)}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:0 14px}
+button{font:inherit;cursor:pointer;border-radius:12px;min-height:46px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--tq);outline-offset:2px}
+.btn{background:var(--cor);color:#fff;border:0;padding:10px 22px;font-weight:700}
+.btn:hover{filter:brightness(1.08)}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--ln);padding:8px 16px}
+.ghost:hover{border-color:var(--tq)}
+.prog{height:8px;background:var(--ln);border-radius:9px;overflow:hidden;margin:6px 0 18px}
+.prog i{display:block;height:100%;background:var(--tq);transition:width .3s}
+.meta{display:flex;justify-content:space-between;gap:10px;font-size:15px;color:var(--mut)}
+.qt{font-family:Literata,Georgia,serif;font-size:clamp(22px,2.6vw,28px);line-height:1.2;margin:4px 0 6px}
+.hint{color:var(--mut);font-size:15px;margin-bottom:14px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--bg);color:var(--ink);border:1.5px solid var(--ln);padding:12px 16px;line-height:1.35}
+.opt:hover{border-color:var(--tq)}
+.opt.on{border-color:var(--tq);background:color-mix(in srgb,var(--tq) 14%,var(--bg));font-weight:600}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+.hide{display:none!important}
+.big{font-family:Literata,Georgia,serif;font-size:clamp(36px,6vw,60px);line-height:1.02;letter-spacing:-.02em}
+.tag{display:inline-block;padding:3px 10px;border-radius:99px;font-size:14px;font-weight:600;background:var(--sf);border:1px solid var(--ln);margin:2px 4px 2px 0}
+.axes{display:grid;gap:10px;margin:16px 0}
+.ax{display:grid;grid-template-columns:4.2em minmax(0,1fr) 4.2em;align-items:center;gap:8px;font-size:15px}
+.ax .tr{position:relative;height:12px;border-radius:9px;background:linear-gradient(90deg,var(--l),var(--ln) 50%,var(--r))}
+.ax .tr b{position:absolute;top:-5px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--bg);border:3px solid var(--ink)}
+.ax span:last-child{text-align:right}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:18px}
+.foods{display:grid;gap:8px;margin-top:8px}
+.fd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--ln)}
+.fd b{font-weight:700}
+.fd small{grid-column:1/-1;color:var(--mut);font-size:14px;line-height:1.35}
+.fd em{font-style:normal;font-size:13px;white-space:nowrap;color:var(--mut)}
+.good{border-top:5px solid var(--tq)}
+.bad{border-top:5px solid var(--cor)}
+.base{border-top:5px solid var(--cob)}
+ul{margin:6px 0 10px;padding-left:20px}
+li{margin:3px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--ln);vertical-align:top}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+footer{color:var(--mut);font-size:14px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}.fig{max-height:300px;max-width:300px;margin:0 auto}#rv .fig{max-height:380px;max-width:380px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap"><h1>Mizaç Testi</h1><p>İbn Sînâ’nın el-Kânûn fi’t-Tıb’ındaki belirtilere göre</p></div></header>
+
+<main class="band"><div class="wrap grid">
+<section id="left">
+ <div id="sv">
+  <h2>Mizacını on belirtiyle tanı</h2>
+  <p style="margin-top:12px">İbn Sînâ bir kişinin mizacını dokunma, et ve yağ durumu, saç, ten rengi, organların yapısı, ısınıp soğuması, uyku, bedenin işleyişi, bedenden atılanlar ve huy gibi göstergelerle tanır. Bu test o göstergelere dayanan <b>30 soru</b> ile doğal mizacını, <b>9 soru</b> ile de son haftalardaki durumunu ölçer. Sonunda yaşına ve mevsime göre beslenme önerileri çıkar.</p>
+  <div class="warn">Bu bir tıp tarihi öğrenme aracıdır, tıbbi tavsiye değildir. Modern tıp mizaç kuramını kullanmaz. Sağlık sorunlarında hekime ve diyetisyene danışın.</div>
+  <form id="f0" class="panel" style="margin-top:18px">
+   <div class="row2">
+    <div><label for="age">Yaşın</label><input id="age" type="number" min="6" max="110" inputmode="numeric" placeholder="ör. 17" required></div>
+    <div><label for="sex">Cinsiyet</label><select id="sex"><option value="">Belirtmek istemiyorum</option><option value="k">Kadın</option><option value="e">Erkek</option></select></div>
+    <div><label for="sea">Mevsim</label><select id="sea"><option value="ilkbahar">İlkbahar</option><option value="yaz">Yaz</option><option value="sonbahar">Sonbahar</option><option value="kis">Kış</option></select></div>
+    <div><label for="cli">Yaşadığın yerin iklimi</label><select id="cli"><option value="iliman">Ilıman</option><option value="sicak">Sıcak</option><option value="soguk">Soğuk</option><option value="nemli">Nemli, kuzeyli</option></select></div>
+   </div>
+   <div class="nav"><button class="btn" type="submit" id="go">Teste başla</button><button class="ghost hide" type="button" id="resume">Kaldığım yerden devam et</button></div>
+  </form>
+ </div>
+
+ <div id="qv" class="hide">
+  <div class="meta"><span id="qs"></span><span id="qn"></span></div>
+  <div class="prog"><i id="pb"></i></div>
+  <div class="qt" id="qt"></div>
+  <div class="hint" id="qh"></div>
+  <div class="opts" id="qo"></div>
+  <div class="nav"><button class="ghost" id="back" type="button">Geri</button><button class="ghost" id="restart" type="button">Baştan başla</button></div>
+ </div>
+
+ <div id="rv" class="hide">
+  <p class="meta" style="margin:0" id="rsub"></p>
+  <div class="big" id="rname"></div>
+  <p style="font-size:19px;margin-top:6px" id="rtag"></p>
+  <div class="axes" id="raxes"></div>
+  <p id="rdesc"></p>
+  <div id="rstate"></div>
+  <div class="nav"><button class="btn" id="copy" type="button">Sonucu kopyala</button><button class="ghost" id="again" type="button">Testi yeniden çöz</button></div>
+  <p id="copied" class="meta" aria-live="polite"></p>
+ </div>
+</section>
+
+<aside class="side"><div class="fig" id="fig"><svg id="dial" role="img" aria-label="Mizaç dairesi"></svg></div>
+<p class="meta" id="figcap" style="justify-content:center;text-align:center">Mizaç dairesi: sağ sıcak, sol soğuk, üst nemli, alt kuru. Ortası mutedil (dengeli).</p></aside>
+</div></main>
+
+<section id="more" class="band hide" style="background:var(--sf);border-top:1px solid var(--ln)"><div class="wrap" id="morein"></div></section>
+
+<section class="band"><div class="wrap">
+ <h2>Testin dayandığı kaynaklar</h2>
+ <p style="margin-top:10px">Sorular el-Kânûn’un birinci kitabındaki mizaç göstergelerinden (Uysal, 2024, s. 48-50; Akbaş, 2023, s. 88-106) ve dengeli mizaç belirtilerinden (el-Kânûn C. 1, s. 217-218, Yıldız Güneş, 2026) türetilmiştir. Her cevap sıcak-soğuk ve nemli-kuru eksenlerine puan verir. Dokuz mizaç ayrımı Akbaş (2023, s. 95-96), yaş ve mevsim etkisi Uysal (2024, s. 30-31, 40-43), gıda tabiatları el-Kânûn’un ikinci kitabından aktarılan örneklere (Uysal, 2024, s. 42, 124-126; Akbaş, 2023, s. 135) dayanır.</p>
+ <details><summary>Kaynakça</summary><ul>
+  <li>Uysal (2024). İbn Sînâ’nın el-Kânûn’u ile Zehrâvî’nin et-Tasrîf’i üzerine doktora tezi.</li>
+  <li>Akbaş (2023). İbn Sînâ’da beden ve canlılık üzerine doktora tezi.</li>
+  <li>Yıldız Güneş (2026). İbn Sînâ’da duygular üzerine doktora tezi.</li>
+  <li>Peçe (2026); Kaya Özdemir (2023); Ağırman (2021); Serdar (2020); Öztürk Merdin (2026); Irmak (2014).</li>
+  <li>TDV İslâm Ansiklopedisi: “İbn Sînâ” (Alper vd., 1999), “el-Kānûn fi’t-tıb” (Kahya, 2001), “Ahlât-ı Erbaa” (Demirhan Erdemir, 1989).</li>
+ </ul></details>
+ <p class="meta" style="margin-top:14px">“Gelenek” etiketli gıdaların tabiatı proje kaynaklarında geçmez; geleneksel İslâm tıbbı literatüründe yaygın kabul gören değerlerdir ve birincil kaynaktan doğrulanmalıdır. “Çıkarım” işaretli öneriler proje ekibinin kaynaklardan yaptığı yorumdur.</p>
+</div></section>
+<footer class="band" style="padding-top:0"><div class="wrap">İbn Sînâ’ya göre mizaca uygun beslenme öğrenci araştırma projesi. Tıbbi tavsiye değildir.</div></footer>
+
+<script>
+{
+const Q=[
+{s:'Beden',q:'Aynı ortamdaki diğer insanlarla karşılaştırınca bedenin dokunulduğunda nasıl hissedilir?',h:'Kânûn’da ilk gösterge dokunmadır; kendini aynı iklimdeki insanlarla kıyasla.',o:[['Belirgin şekilde sıcak',2,0],['Ilık, diğerlerinden farksız',0,0],['Serin ya da soğuk',-2,0]]},
+{s:'Beden',q:'Cildinin dokusu genelde nasıldır?',o:[['Yumuşak ve nemli',0,2],['Ne kuru ne nemli',0,0],['Kuru ve sert; kolay pullanır ya da çatlar',0,-2]]},
+{s:'Beden',q:'Beden yapını en iyi hangisi anlatır?',h:'Et ve yağ durumu: kırmızı et çokluğu sıcaklık ve nem, et ve yağ azlığı kuruluk, yağlı ve gevşek beden soğukluk gösterir.',o:[['Etli, kaslı ve sıkı',1,1],['İnce ama kaslı, sinirli ve kemikli',1,-2],['Yumuşak, yağlı; kolay kilo alırım',-2,1],['Zayıf ve kuru; kilo almakta zorlanırım',-1,-2],['Orta, dengeli',0,0]]},
+{s:'Beden',q:'El sırtında ve kollarında damarların nasıl görünür?',o:[['Geniş ve belirgin',2,0],['Orta',0,0],['İnce, derinde, zor seçilir',-1,1]]},
+{s:'Beden',q:'Göğsün, ellerin ve ayakların bedenine oranla nasıldır?',h:'Sıcak mizaçta göğüs geniş, el ve ayaklar büyük olur.',o:[['Geniş göğüs, iri el ve ayaklar',2,0],['Orta',0,0],['Dar göğüs, küçük el ve ayaklar',-2,0]]},
+{s:'Beden',q:'Eklemlerin ve kemik hatların nasıldır?',h:'Kuru mizaçta eklemler kuru ve dışa çıkık, gırtlak görünür olur.',o:[['Eklemler ve gırtlak belirgin, dışa çıkık',0,-2],['Orta',0,0],['Hatlar yuvarlak, eklemler etle örtülü',0,2]]},
+{s:'Saç ve ten',q:'Saçın ve vücut kılların nasıl uzar?',o:[['Hızlı uzar; gür ve kalındır',2,-1],['Normal hızda, orta gürlükte',0,0],['Yavaş uzar; seyrek ve incedir',-2,0]]},
+{s:'Saç ve ten',q:'Saçının doğal yapısı nasıldır?',h:'Çevrendeki insanlarla kıyasla.',o:[['Kıvırcık, sert telli',1,-1],['Dalgalı',0,0],['Düz ve yumuşak',-1,1]]},
+{s:'Saç ve ten',q:'Dinlenmişken yüzünün rengi ve canlılığı nasıldır?',h:'Doğal ten renginden bağımsız, yüzün canlılığını düşün. Kızıllık kan, sarılık safra, solukluk kan azlığı, donukluk şiddetli soğukluk gösterir.',o:[['Kırmızımsı, pembe ve canlı',1,1],['Sarımsı',2,-1],['Beyaz, solgun',-1,1],['Donuk, koyu, kurşuni',-1,-2],['Belirgin bir özelliği yok',0,0]]},
+{s:'Saç ve ten',q:'Soğuk havada ellerin ve ayakların ne yapar?',h:'Organın çabuk ısınması sıcaklığı, çabuk soğuması soğukluğu gösterir.',o:[['Çok çabuk üşür, geç ısınır',-2,0],['Normal',0,0],['Pek üşümez, çabuk ısınır',2,0]]},
+{s:'Uyku ve rüya',q:'Uyku düzenin nasıldır?',h:'Uykusuzluk sıcak ve kuru, çok uyku soğuk ve nemli mizaca işarettir.',o:[['Az uyurum, uykum hafiftir; uykusuzluk çekerim',1,-2],['Dengeli',0,0],['Çok uyurum, uyanmakta zorlanırım',-1,2]]},
+{s:'Uyku ve rüya',q:'Sabah uyandığında nasıl olursun?',o:[['Hemen dinç ve hareketliyim',2,0],['Kısa sürede açılırım',0,0],['Uzun süre ağır ve uyuşuk olurum',-2,1]]},
+{s:'Uyku ve rüya',q:'En sık hatırladığın rüyalar hangi türdendir?',h:'İbn Sînâ’ya göre sıcak unsurlu rüyalar sıcak, soğuk unsurlu rüyalar soğuk mizaca işaret edebilir.',o:[['Kırmızı renkler, neşeli toplantılar, kutlamalar',1,1],['Ateş, sarı ışık, kavga ya da koşturma',2,-1],['Su, yağmur, kar, yüzmek',-1,2],['Karanlık, korkutucu ya da kasvetli yerler',-1,-2],['Hatırlamıyorum ya da karışık',0,0]]},
+{s:'Uyku ve rüya',q:'Uyurken üstüne ne örtersin?',o:[['İnce örtü; çoğu zaman atarım',2,0],['Mevsime göre normal',0,0],['Kalın yorgan, hatta çorap',-2,0]]},
+{s:'İştah ve sindirim',q:'Sindirimin nasıldır?',h:'Hazım gücü, hafif ya da ağır besin seçiminde de kullanılır.',k:'hazim',o:[['Hızlı; ağır yemekleri bile kolay sindiririm',2,0],['Normal',0,0],['Yavaş; sık sık ağırlık ve şişkinlik olur',-2,1]]},
+{s:'İştah ve sindirim',q:'Ne kadar susarsın?',o:[['Sık susarım, çok su içerim',1,-2],['Normal',0,0],['Az susarım, su içmeyi unuturum',-1,1]]},
+{s:'İştah ve sindirim',q:'Baharatlı, acı ya da “ısıtan” yiyecekler (biber, sarımsak, bal) sana nasıl gelir?',h:'Kânûn’a göre sıcak mizaçlı kişi sıcak tabiatlı şeyler yediğinde rahatsız olur.',o:[['Rahatsız eder: yanma, ağız acılığı, kızarma',2,0],['Fark etmez',0,0],['İyi gelir, içimi ısıtır',-2,0]]},
+{s:'İştah ve sindirim',q:'Soğuk yiyecek ve içecekler (soğuk su, ayran, karpuz) sana nasıl gelir?',o:[['Ferahlatır, iyi gelir',2,0],['Fark etmez',0,0],['Midemi üşütür, gaz ve hazımsızlık yapar',-2,0]]},
+{s:'İştah ve sindirim',q:'Kuru ve sulu yiyecekler arasında nasıl bir fark hissedersin?',h:'Kuru mizaçlı kişi kuru tabiatlı gıdalardan rahatsız olur, nemli gıdalardan hoşlanır.',o:[['Kuru yiyecekler (kuru ekmek, kraker, kuru et) rahatsız eder; sulu yemekleri severim',0,-2],['Fark etmez',0,0],['Sulu ve yağlı yemekler ağır gelir; kuru yiyecekleri daha rahat yerim',0,2]]},
+{s:'İştah ve sindirim',q:'Terin ve idrarın genelde nasıldır?',h:'Sıcak ve kokusu güçlü idrar ve ter sıcak mizacı gösterir.',o:[['Çok terlerim; ter ve idrar koyu, keskin kokulu',2,0],['Normal',0,0],['Az terlerim; idrar açık renkli ve bol',-2,1]]},
+{s:'İştah ve sindirim',q:'Bağırsak düzenin nasıldır?',o:[['Kabızlığa eğilimliyim',0,-2],['Düzenli',0,0],['Yumuşak ve sık',-1,2]]},
+{s:'Hava ve mevsim',q:'Hangi hava seni en çok yorar?',o:[['Sıcak ve bunaltıcı yaz günleri',2,0],['Soğuk kış günleri',-2,0],['Rutubetli, nemli havalar',0,2],['Kuru soğuk ya da kuru sıcak',0,-2],['Belirgin bir fark yok',0,0]]},
+{s:'Hava ve mevsim',q:'Rahatsızlıkların hangi mevsimde artar?',h:'Doğal olmayan soğuklukta kış, kurulukta sonbahar kötüleştirir.',o:[['Yazın',1,-1],['Kışın',-1,1],['Sonbaharda',0,-2],['İlkbaharda',1,1],['Fark etmez',0,0]]},
+{s:'Huy ve zihin',q:'Ne kadar çabuk öfkelenirsin?',h:'Şiddetli öfke, cesaret ve çalışkanlık sıcaklığa işarettir.',o:[['Çabuk ve şiddetli öfkelenirim',2,0],['Ara sıra, ölçülü',0,0],['Çok nadir; sakin biriyim',-2,0]]},
+{s:'Huy ve zihin',q:'Bir kırgınlık ya da öfke sende ne kadar sürer?',h:'Öfke ve dostluğun kalıcı olması kuruluk, çabuk geçmesi nemlilik gösterir.',o:[['Çabuk geçer, unuturum',0,2],['Bir süre sürer',0,0],['Uzun sürer, aklımdan çıkmaz',0,-2]]},
+{s:'Huy ve zihin',q:'Öğrenme ve hafızan nasıldır?',h:'İbn Sînâ kuruluk ile kalıcı hafıza, nem fazlalığı ile unutkanlık arasında uygunluk görür.',o:[['Kolay öğrenirim ama çabuk unuturum',0,2],['Zor öğrenirim ama öğrendiğimi unutmam',0,-2],['Hem kolay öğrenir hem iyi hatırlarım',1,0],['Ortalama',0,0]]},
+{s:'Huy ve zihin',q:'Konuşman ve hareketlerin nasıldır?',o:[['Hızlı ve enerjik; yerimde duramam',2,0],['Orta tempoda',0,0],['Yavaş, sakin ve ağır',-2,0]]},
+{s:'Huy ve zihin',q:'Yeni ve riskli işlerde nasıl davranırsın?',o:[['Atılgan ve cesurum',2,0],['Duruma göre',0,0],['Temkinli ve çekingenim',-2,0]]},
+{s:'Huy ve zihin',q:'Seni en iyi anlatan ruh hali hangisi?',o:[['Neşeli, sosyal, iyimser',1,1],['Hırslı, sabırsız, çabuk parlayan',2,-1],['Sakin, uysal, rahat',-1,1],['Düşünceli, kaygılı, içine kapanık',-1,-2],['Hiçbiri belirgin değil',0,0]]},
+{s:'Huy ve zihin',q:'Dostlukların nasıldır?',o:[['Kolay arkadaş edinir, kolay uzaklaşırım',0,2],['Az ama çok kalıcı dostluklarım var',0,-2],['Orta',0,0]]}
+];
+const C=[
+['Ağızda acılık ya da mide ağzında yanma',2,-1],
+['Şiddetli susuzluk, içte alevlenme; hareket edince bunalma',2,-1],
+['Hazımsızlık, mide ağırlığı ve az susama',-2,1],
+['Geniz akıntısı, balgam, nezleye yatkınlık',-1,2],
+['Ciltte kuruluk, dudak çatlaması',0,-2],
+['Uykusuzluk ya da uykuya dalmakta zorluk',1,-2],
+['Gün içinde aşırı uyku hali, uyuşukluk',-1,2],
+['Kasvet, kaygı, karamsarlık',-1,-2],
+['Kabızlık',0,-1]
+];
+C.forEach(c=>Q.push({s:'Son haftalardaki durum',q:'Son birkaç haftadır: '+c[0].charAt(0).toLowerCase()+c[0].slice(1),h:'Bu bölüm doğal mizacını değil, Kânûn’un “doğal olmayan mizaç” dediği geçici bozulmayı ölçer (Uysal, 2024, s. 49-50).',c:1,o:[['Hiç',0,0],['Bazen',c[1]/2,c[2]/2],['Sık sık',c[1],c[2]]]}));
+const NQ=30;
+
+const P={
+dengeli:{n:'Mutedil mizaç',t:'Dengeli',hilt:'Hıltlar dengede',d:'İbn Sînâ’ya göre denge, niteliklerin eşit olması değil bedende olması gereken ölçüye en yakın hâlidir. Dengeli mizaçta beden ne sıcak ne soğuk hissedilir, beniz solukla kırmızı arasıdır, uyku ve uyanıklık ölçülüdür, yemekler zevkle ve ölçülü yenir.',k:'Dengeli, bedene uygun gıdalarla mizaç korunur: kuzu ve oğlak eti, iyi buğday, olgun üzüm, incir.',g:'Mevsime ve yaşa göre küçük ayarlar yeterlidir.',w:'Dengeli kişide de aşırı yemek ve önceki yemek sindirilmeden yeniden yemek en büyük zarardır.'},
+sn:{n:'Demevî',t:'Sıcak-nemli',hilt:'Kan baskın · İlkbahar',d:'Kızıl ten, etli ve sıcak beden, canlılık ve neşe. Kanın maddesi dengeli besinlerdir (Akbaş, 2023).',k:'Dengeli, ılımlı gıdalar: kuzu eti, buğday, olgun meyveler.',g:'Soğutucu ve kurutucu nitelikteki gıdalar ağırlıkta olmalı (çıkarım).',w:'Aşırı yemekten ve tıka basa doymaktan kaçın (Uysal, 2024).'},
+sk:{n:'Safravî',t:'Sıcak-kuru',hilt:'Sarı safra baskın · Yaz',d:'Susuzluk, ağız acılığı, uykusuzluk, sarımsı ten, çabuk öfke. Sıcak mizaçlı kişi sıcak tabiatlı şeyler yediğinde rahatsız olur (Uysal, 2024, s. 49).',k:'Ilımlı gıdalar; yazın sıcaklığı az gıdalar.',g:'Soğuk ve nemli gıdalar; sıcak tabiatlı gıdalardan kaçınma. Soğuk tabiatlı hindiba sıcak mideye iyi gelir (s. 124).',w:'Sıcak gıdalar ve aşırı hareket safrayı harekete geçirir (Akbaş, 2023, s. 106).'},
+son:{n:'Balgamî',t:'Soğuk-nemli',hilt:'Balgam baskın · Kış',d:'Çok uyku, yumuşak ve dolgun beden, zayıf hazım, sakin huy. Balgam soğuk, nemli ve kıvamlı gıdalardan, yetersiz hazım sonucunda oluşur (Akbaş, 2023, s. 105).',k:'Hazmı kolay gıdalar; kışın bilfiil sıcak gıdalar.',g:'Sıcak ve kurutucu gıdalar; soğuk, kalın ve kıvamlı gıdalardan kaçınma.',w:'Kışın meyve az yenmeli (Akbaş, 2023, s. 127). Kaynatılmış bal balgamî kişide kabızlık yapabilir (Uysal, 2024, s. 126).'},
+sok:{n:'Sevdâvî',t:'Soğuk-kuru',hilt:'Kara safra baskın · Sonbahar',d:'Kuru beden, donuk ten, kalıcı duygular ve güçlü hafıza, sonbaharda kötüleşme. Kara safra aşırı kuru ve yoğun kıvamlı besinlerden oluşur (Akbaş, 2023, s. 105).',k:'Nemli ve besleyici gıdalar; hafif ve kolay sindirilen besinler.',g:'Sıcak ve nemlendirici gıdalar; kuru ve yoğun kıvamlı gıdalardan kaçınma.',w:'Kuru mizaçlı kişi kuru gıdalardan rahatsız olur, nemli gıdalardan hoşlanır (Uysal, 2024, s. 49-50). Patlıcan sevdâvî hastalıklara yol açabilir (et-Tasrîf).'},
+sicak:{n:'Sıcak mizaç',t:'Basit sıcak',hilt:'Tek nitelik baskın: sıcaklık',d:'Sıcak beden, çabuk ısınan organlar, hızlı büyüme, öfke ve cesaret. Nem bakımından belirgin bir eğilim yok.',k:'Ilımlı gıdalar; sıcak tabiatlı gıdaları ölçülü tüketme.',g:'Serinletici, nem bakımından dengeli gıdalar (çıkarım).',w:'İbn Sînâ’ya göre basit dengesizlikler kısa sürede bileşik dengesizliğe döner (Akbaş, 2023, s. 95-96); hangi yöne kaydığına dikkat et.'},
+soguk:{n:'Soğuk mizaç',t:'Basit soğuk',hilt:'Tek nitelik baskın: soğukluk',d:'Serin beden, çabuk üşüyen organlar, yavaş işleyiş, sakin huy. Nem bakımından belirgin bir eğilim yok.',k:'Hazmı kolay gıdalar; kışın bilfiil sıcak gıdalar.',g:'Isıtıcı, nem bakımından dengeli gıdalar (çıkarım).',w:'Basit dengesizlikler kısa sürede bileşik dengesizliğe döner (Akbaş, 2023, s. 95-96).'},
+nemli:{n:'Nemli mizaç',t:'Basit nemli',hilt:'Tek nitelik baskın: nemlilik',d:'Yumuşak beden, duyguların çabuk geçmesi, bol uyku eğilimi. Sıcaklık bakımından dengeli.',k:'Dengeli gıdalar; sulu ve kıvamlı gıdaları ölçülü tüketme.',g:'Hafif kurutucu gıdalar (çıkarım).',w:'Kuzey ve nemli bölgelerde yaşayanlar daha nemli mizaçlı kabul edilir (Uysal, 2024, s. 31).'},
+kuru:{n:'Kuru mizaç',t:'Basit kuru',hilt:'Tek nitelik baskın: kuruluk',d:'İnce ve kuru beden, belirgin eklemler, kalıcı duygular ve güçlü hafıza. Sıcaklık bakımından dengeli.',k:'Nemli ve besleyici gıdalar.',g:'Nemlendirici gıdalar; kuru gıdalardan kaçınma.',w:'Kuru mizaç sonbaharda kötüleşir (Uysal, 2024, s. 49-50).'}
+};
+
+// gıdalar: ad, sıcaklık, nem (-3..3), kaynak k=Kânûn, t=et-Tasrîf, g=gelenek, not
+const F=[
+['Hindiba',-1,1,'k','1. derece sonu soğuk; tazesi nemli','Sıcak mideye ve karaciğere iyi gelir (Uysal, s. 124).'],
+['Arı balı',2,-2,'k','2. derece sıcak ve kuru','Kaynatılmış bal balgamî kişide kabızlık yapabilir; ölçülü (s. 125-126).'],
+['Patlıcan',3,-3,'t','3. derece sıcak ve kuru','Sevdâvî hastalıklara yol açabilir; sirkeyle pişirilerek zararı azaltılır (et-Tasrîf).'],
+['Salatalık',-2,2,'g','soğuk, nemli',''],['Marul',-2,2,'g','soğuk, nemli',''],['Kabak',-2,2,'g','soğuk, nemli',''],['Karpuz',-2,2,'g','soğuk, nemli',''],['Şeftali',-1,2,'g','soğuk, nemli',''],['Erik',-1,1,'g','soğuk, nemli',''],['Elma',-1,1,'g','hafif soğuk, nemli',''],['Ispanak',-1,1,'g','soğuk, nemli',''],['Yoğurt',-1,1,'g','soğuk, nemli',''],['Ayran',-2,1,'g','soğuk, nemli',''],['Taze balık',-1,2,'g','soğuk, nemli',''],
+['Arpa (arpa suyu, çorbası)',-1,-1,'g','soğuk, kuru','Klasik tıpta safrayı yatıştırmak için kullanılır.'],['Mercimek',-1,-2,'g','soğuk, kuru',''],['Sığır eti',-1,-1,'g','soğuk, kuru','Ağır besin; zor sindirilir.'],['Ekşi nar',-1,-1,'g','soğuk, kuru',''],['Ayva',-1,-2,'g','soğuk, kuru',''],['Sirke',-1,-2,'g','soğuk, kuru',''],
+['Taze süt',0,1,'g','ılımlı, nemli',''],['Tavuk',1,0,'g','hafif sıcak, ılımlı',''],['Tereyağı',1,1,'g','sıcak, nemli',''],['Zeytinyağı',1,0,'g','hafif sıcak',''],['Tatlı badem',1,1,'g','sıcak, nemli',''],['Nohut',1,1,'g','sıcak, nemli',''],['Havuç',1,1,'g','sıcak, nemli',''],
+['Ceviz',2,-1,'g','sıcak, kuru',''],['Soğan',2,-1,'g','sıcak, kuru',''],['Nane',2,-2,'g','sıcak, kuru','Baharat olarak, az miktarda.'],['Tarçın',2,-2,'g','sıcak, kuru','Baharat olarak, az miktarda.'],['Kimyon',2,-2,'g','sıcak, kuru','Baharat olarak, az miktarda.'],['Sarımsak',3,-3,'g','sıcak, kuru','Baharat olarak, az miktarda.'],['Karabiber',3,-3,'g','sıcak, kuru','Baharat olarak, az miktarda.']
+];
+const BASE=[['Kuzu eti','Dengeli, bedene uygun'],['Oğlak eti','Dengeli, bedene uygun'],['Buğday (iyi toprakta yetişmiş)','Dengeli'],['Olgun üzüm','Halis gıdaya en yakın meyve'],['İncir','Halis gıdaya en yakın meyve'],['Hurma','Alışkın bölgelerde halis gıdaya yakın']];
+const SEA={ilkbahar:{v:[0,0],n:'İlkbahar',t:'İlkbahar mutedil bir mevsimdir (Uysal, 2024, s. 40); dengeli gıdalar ağırlıkta olmalı.'},yaz:{v:[1,-1],n:'Yaz',t:'Yaz sıcak ve kurudur; soğuk veya sıcaklığı az gıdalar tüketilmeli (Uysal, 2024, s. 40-42).'},sonbahar:{v:[-.3,-1],n:'Sonbahar',t:'Sonbahar kuruluğu artırır; kuru mizaç bu mevsimde kötüleşir (s. 49-50). Nemlendirici gıdalara ağırlık verilebilir (çıkarım).'},kis:{v:[-1,1],n:'Kış',t:'Kış soğuk ve nemlidir; bilfiil sıcak gıdalar tüketilmeli, meyve az yenmeli ve yemekten sonra bedensel faaliyet sınırlanmalı (Uysal, 2024, s. 42; Akbaş, 2023, s. 127).'}};
+function ageInfo(a){
+ if(a<15)return{v:[0,.4],t:'Kânûn’a göre çocuklarda mizaç özellikleri henüz tam yerleşmemiştir; onlara dengeli mizaçlı kişiler gibi yaklaşılır (Yıldız Güneş, 2026). Sonucu bir eğilim olarak oku.'};
+ if(a<30)return{v:[.2,.4],t:'Otuz yaşına kadar süren büyüme çağında beden sıcaklıkta dengeli ve nemlidir (Uysal, 2024, s. 30-31).'};
+ if(a<40)return{v:[.5,-.4],t:'Olgunluk döneminde safra baskındır; sıcak ve kurutucu gıdalarda ölçülü ol (Uysal, 2024, s. 30-31).'};
+ if(a<60)return{v:[-.3,-.2],t:'Orta yaşlılıkta beden sıcaklığı azalmaya başlar (Uysal, 2024, s. 30-31).'};
+ return{v:[-1,-.4],t:'Yaşlılıkta soğukluk hâkimdir; beslenme ayrıca düzenlenir, hafif ve ısıtıcı besinler öne çıkar (Uysal, 2024, s. 30-31, 57).'};
+}
+const CLI={iliman:'',sicak:'Sıcak iklimde yaşayanlar serinletici gıdalara daha çok ihtiyaç duyabilir (çıkarım).',soguk:'Soğuk iklimde bilfiil sıcak gıdalar daha önemlidir (çıkarım).',nemli:'Kuzey ülkelerinde yaşayanlar daha nemli mizaçlı kabul edilir (Uysal, 2024, s. 31).'};
+const RULES=['Yemek ancak gerçek iştah gelince yenmeli; iştah gelince de açlığa direnilmemeli.','Önceki yemek sindirilmeden yeniden yemek bedene en çok zarar veren şeydir.','Sofradan biraz daha yeme isteği varken kalkılmalı.','Hazmı zayıf olan az az ve sık yemeli.','Övülen bir besin bile sana zarar veriyorsa ondan kaçın.','Herkes kendi bölgesindeki besinleri tecrübe ederek tedbir almalı.'];
+
+let S={p:{},a:[],i:0};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){try{localStorage.setItem('mizac1',JSON.stringify(S))}catch(e){}}
+function load(){try{const x=JSON.parse(localStorage.getItem('mizac1'));if(x&&Array.isArray(x.a))return x}catch(e){}return null}
+
+function score(){
+ let h=0,m=0,mh=0,mm=0,ch=0,cm=0,cmh=0,cmm=0;
+ Q.forEach((q,i)=>{
+  const xh=Math.max(...q.o.map(o=>Math.abs(o[1]))),xm=Math.max(...q.o.map(o=>Math.abs(o[2])));
+  const o=S.a[i]!=null?q.o[S.a[i]]:null;
+  if(q.c){cmh+=xh;cmm+=xm;if(o){ch+=o[1];cm+=o[2]}}
+  else{mh+=xh;mm+=xm;if(o){h+=o[1];m+=o[2]}}
+ });
+ return{H:mh?h/mh:0,M:mm?m/mm:0,CH:cmh?ch/cmh:0,CM:cmm?cm/cmm:0};
+}
+function cls(H,M,t){
+ const x=H>=t?'s':H<=-t?'o':'',y=M>=t?'n':M<=-t?'k':'';
+ if(!x&&!y)return'dengeli';
+ if(x&&y)return x==='s'?'s'+y:'so'+y;
+ return x==='s'?'sicak':x==='o'?'soguk':y==='n'?'nemli':'kuru';
+}
+
+const svg=$('dial');let cur={H:0,M:0,show:false};
+function draw(){
+ const W=svg.clientWidth,Ht=svg.clientHeight;if(!W)return;
+ const small=W<330,pad=small?26:34,R=Math.min(W,Ht)/2-pad,cx=W/2,cy=Ht/2;
+ const q=[['Kan','Demevî','İlkbahar',1,-1,'#b3262d','#fff'],['Sarı safra','Safravî','Yaz',1,1,'#e4a50f','#1d1607'],['Kara safra','Sevdâvî','Sonbahar',-1,1,'#2b2d62','#fff'],['Balgam','Balgamî','Kış',-1,-1,'#a9cfdc','#0f2a33']];
+ let g='';
+ q.forEach(([a,b,c,sx,sy,f,tc])=>{
+  const x1=cx+sx*R,y2=cy+sy*R,sw=(sx*sy>0)?1:0;
+  g+=`<path d="M${cx},${cy} L${x1},${cy} A${R},${R} 0 0 ${sw} ${cx},${y2} Z" fill="${f}"/>`;
+  const lx=cx+sx*R*.5,ly=cy+sy*R*.5;
+  g+=`<text x="${lx}" y="${ly-(small?4:12)}" fill="${tc}" text-anchor="middle" font-weight="700" font-size="${small?13:16}">${a}</text>`;
+  if(!small)g+=`<text x="${lx}" y="${ly+8}" fill="${tc}" text-anchor="middle" font-size="14">${b}</text><text x="${lx}" y="${ly+26}" fill="${tc}" text-anchor="middle" font-size="13" opacity=".85">${c}</text>`;
+  else g+=`<text x="${lx}" y="${ly+12}" fill="${tc}" text-anchor="middle" font-size="12">${b}</text>`;
+ });
+ const rc=R*.2;
+ g+=`<line x1="${cx-R}" y1="${cy}" x2="${cx+R}" y2="${cy}" stroke="#fff" stroke-width="2"/><line x1="${cx}" y1="${cy-R}" x2="${cx}" y2="${cy+R}" stroke="#fff" stroke-width="2"/>`;
+ g+=`<circle cx="${cx}" cy="${cy}" r="${rc}" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>`;
+ if(!small||!cur.show)g+=`<text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="${small?11:13}" fill="var(--ink)" font-weight="600">Mutedil</text>`;
+ g+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+ const lab=(x,y,t,a)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="14" font-weight="700" fill="var(--ink)" stroke="var(--bg)" stroke-width="4" paint-order="stroke">${t}</text>`;
+ g+=lab(cx,cy-R-10,'Nemli','middle')+lab(cx,cy+R+22,'Kuru','middle');
+ g+=lab(cx+R-4,cy+5,'Sıcak','end')+lab(cx-R+4,cy+5,'Soğuk','start');
+ if(cur.show){
+  const k=v=>Math.max(-1,Math.min(1,v*1.4))*R*.82;
+  const px=cx+k(cur.H),py=cy-k(cur.M);
+  g+=`<g style="transition:transform .45s ease;transform:translate(${px}px,${py}px)"><circle r="${small?13:17}" fill="var(--bg)" opacity=".55"/><circle r="${small?8:11}" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.5"/><circle r="3" fill="var(--cor)"/></g>`;
+ }
+ svg.innerHTML=g;
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+function show(v){['sv','qv','rv'].forEach(x=>$(x).classList.toggle('hide',x!==v));$('more').classList.toggle('hide',v!=='rv')}
+function renderQ(){
+ const q=Q[S.i];
+ $('qs').textContent=q.s+(q.c?'':' · Doğal mizaç');
+ $('qn').textContent=(S.i+1)+' / '+Q.length;
+ $('pb').style.width=(S.i/Q.length*100)+'%';
+ $('qt').textContent=q.q;
+ $('qh').textContent=q.h||'';
+ $('qo').innerHTML=q.o.map((o,j)=>`<button type="button" class="opt${S.a[S.i]===j?' on':''}" data-j="${j}">${esc(o[0])}</button>`).join('');
+ $('back').disabled=S.i===0;
+ const sc=score();cur={H:sc.H,M:sc.M,show:true};draw();
+}
+$('qo').addEventListener('click',e=>{
+ const b=e.target.closest('.opt');if(!b)return;
+ S.a[S.i]=+b.dataset.j;
+ [...$('qo').children].forEach(x=>x.classList.toggle('on',x===b));
+ const sc=score();cur={H:sc.H,M:sc.M,show:true};draw();
+ save();
+ setTimeout(()=>{if(S.i<Q.length-1){S.i++;renderQ()}else result()},220);
+});
+$('back').onclick=()=>{if(S.i>0){S.i--;renderQ()}};
+$('restart').onclick=$('again').onclick=()=>{S={p:S.p,a:[],i:0};save();cur.show=false;draw();show('sv');window.scrollTo(0,0)};
+
+function deg(v){return v>0?'sıcak':v<0?'soğuk':'ılımlı'}
+function foodsFor(sc,mode,p){
+ const age=ageInfo(+p.age||20),sea=SEA[p.sea].v;
+ let th,tm;
+ if(mode==='k'){th=-.4*sc.H;tm=-.4*sc.M}else{th=-(.4*sc.H+sc.CH);tm=-(.4*sc.M+sc.CM)}
+ th+=-.35*sea[0]-.3*age.v[0];tm+=-.35*sea[1]-.3*age.v[1];
+ const r=F.map(f=>{let s=(f[1]*th+f[2]*tm)/3;if(mode==='k')s-=.07*(Math.abs(f[1])+Math.abs(f[2]));return{f,s}});
+ const why=f=>{const a=[];if(f[1]&&Math.sign(f[1])===Math.sign(th))a.push(f[1]>0?'ısıtır':'serinletir');if(f[2]&&Math.sign(f[2])===Math.sign(tm))a.push(f[2]>0?'nemlendirir':'kurutur');return a.join(', ')};
+ const whyn=f=>{const a=[];if(f[1]&&Math.sign(f[1])!==Math.sign(th)&&Math.abs(th)>.05)a.push(f[1]>0?'fazla ısıtır':'fazla serinletir');if(f[2]&&Math.sign(f[2])!==Math.sign(tm)&&Math.abs(tm)>.05)a.push(f[2]>0?'fazla nemlendirir':'fazla kurutur');return a.join(', ')};
+ const good=r.filter(x=>x.s>(mode==='k'?.03:.08)&&x.f[3]!=='t'&&!(mode==='k'&&(Math.abs(x.f[1])>=3||Math.abs(x.f[2])>=3))).sort((a,b)=>b.s-a.s).slice(0,10).map(x=>({f:x.f,w:why(x.f)}));
+ const bad=r.filter(x=>x.s<-.08).sort((a,b)=>a.s-b.s).slice(0,8).map(x=>({f:x.f,w:whyn(x.f)}));
+ return{good,bad,th,tm};
+}
+function fcard(x){
+ const f=x.f,src=f[3]==='k'?'Kânûn':f[3]==='t'?'et-Tasrîf':'Gelenek';
+ return `<div class="fd"><b>${esc(f[0])}</b><em>${src}</em><small>${esc(f[4])}${x.w?' · '+esc(x.w):''}${f[5]?'. '+esc(f[5]):''}</small></div>`;
+}
+
+function result(){
+ const sc=score(),p=S.p,key=cls(sc.H,sc.M,.15),pr=P[key];
+ const cmax=Math.max(Math.abs(sc.CH),Math.abs(sc.CM)),boz=cmax>=.3,ckey=cls(sc.CH,sc.CM,.2);
+ const mode=boz?'d':'k';
+ const lvl=Math.max(Math.abs(sc.H),Math.abs(sc.M));
+ const str=key==='dengeli'?'':lvl<.3?'hafif':lvl<.5?'belirgin':'güçlü';
+ S.done=1;save();
+ show('rv');cur={H:sc.H,M:sc.M,show:true};draw();
+ $('rsub').textContent='Doğal mizacın';
+ $('rname').textContent=pr.n;
+ $('rtag').innerHTML=`<span class="tag">${esc(pr.t)}</span><span class="tag">${esc(pr.hilt)}</span>${str?`<span class="tag">${str} eğilim</span>`:''}`;
+ const pc=v=>((Math.max(-1,Math.min(1,v*1.4))+1)/2*100).toFixed(1);
+ $('raxes').innerHTML=`<div class="ax" style="--l:#a9cfdc;--r:#b3262d"><span>Soğuk</span><div class="tr"><b style="left:${pc(sc.H)}%"></b></div><span>Sıcak</span></div><div class="ax" style="--l:#e4a50f;--r:#3a7fb0"><span>Kuru</span><div class="tr"><b style="left:${pc(sc.M)}%"></b></div><span>Nemli</span></div>`;
+ $('rdesc').textContent=pr.d;
+ $('rstate').innerHTML=boz?`<div class="warn" style="border-color:var(--tq);background:color-mix(in srgb,var(--tq) 9%,var(--bg))"><b>Son haftalarda bozulma işareti var:</b> ${esc(ckey==='dengeli'?'karışık belirtiler':P[ckey].t.toLowerCase()+' yönde')}. Kânûn’a göre bu durumda baskın niteliğin zıddıyla dengeleme ilkesi uygulanır; öneriler buna göre seçildi.</div>`:`<p><b>Son haftalarda belirgin bir bozulma görünmüyor.</b> Öneriler, mizacı benzer ve dengeli gıdalarla koruma ilkesine göre seçildi.</p>`;
+ // önerilen gıdalar
+ const fr=foodsFor(sc,mode,p),age=ageInfo(+p.age||20);
+ const hz=S.a[Q.findIndex(q=>q.k==='hazim')],weak=hz===2||(S.a[NQ+2]===2),strong=hz===0;
+ const top=[];Q.slice(0,NQ).forEach((q,i)=>{const o=q.o[S.a[i]];if(!o)return;const v=o[1]*Math.sign(sc.H||0)+o[2]*Math.sign(sc.M||0);if(v>0)top.push([v,q,o])});
+ top.sort((a,b)=>b[0]-a[0]);
+ let h=`<h2>${esc(pr.n)} için beslenme</h2><p class="meta" style="margin-top:6px">${esc(SEA[p.sea].n)} · ${esc(p.age)} yaş · ${mode==='k'?'Korunma ilkesi':'Dengeleme ilkesi'}</p>
+ <div class="cols">
+  <div class="panel good"><h3>Öne çıkan gıdalar</h3>${fr.good.length?`<div class="foods">${fr.good.map(fcard).join('')}</div>`:'<p>Bu durumda belirgin bir yöne ihtiyaç yok; temel dengeli gıdalar yeterli.</p>'}
+   ${weak?`<p style="margin-top:10px"><b>Hazmın zayıf:</b> et suyu ve haşlanmış yumurta sarısı gibi hafif besinler ince kan üretir ve kolay sindirilir (Akbaş, 2023, s. 135). Az az ve sık ye.</p>`:''}</div>
+  <div class="panel base"><h3>Temel dengeli gıdalar</h3><p class="meta">Herkes için günlük beslenmenin esası (Uysal, 2024, s. 42).</p><div class="foods">${BASE.map(b=>`<div class="fd"><b>${esc(b[0])}</b><em>Kânûn</em><small>${esc(b[1])}</small></div>`).join('')}</div></div>
+  <div class="panel bad"><h3>Azaltılacak gıdalar</h3>${fr.bad.length?`<div class="foods">${fr.bad.map(fcard).join('')}</div>`:'<p>Belirgin olarak kaçınılacak bir grup çıkmadı; ölçülülük yeterli.</p>'}
+   ${weak?`<p style="margin-top:10px">Peynir ve kuru et gibi ağır besinler yoğun kan üretir ve zor sindirilir; hazmı zayıf olanlar kaçınmalı (Akbaş, 2023, s. 135).</p>`:strong?`<p style="margin-top:10px">Hazmın güçlü; ağır besinleri tolere edebilirsin, ama kötü gıdaları hazmedebilmek onları yemeye devam etmek için gerekçe değildir.</p>`:''}</div>
+ </div>
+ <div class="cols">
+  <div><h3>Mizacın için ilke</h3><p><b>Sağlıklıyken (korunma):</b> ${esc(pr.k)}</p><p><b>Bozulduğunda (dengeleme):</b> ${esc(pr.g)}</p><p><b>Uyarı:</b> ${esc(pr.w)}</p></div>
+  <div><h3>Yaş, mevsim ve iklim</h3><p>${esc(age.t)}</p><p>${esc(SEA[p.sea].t)}</p>${CLI[p.cli]?`<p>${esc(CLI[p.cli])}</p>`:''}${p.sex==='k'?'<p>Kânûn’da kadınlar erkeklere göre daha soğuk mizaçlı kabul edilir (Uysal, 2024, s. 30-31).</p>':''}</div>
+  <div><h3>Bu sonuca götüren cevaplar</h3>${top.length?`<ul>${top.slice(0,6).map(t=>`<li>${esc(t[2][0])}</li>`).join('')}</ul>`:'<p>Cevapların dengede; belirgin bir yön çıkmadı.</p>'}</div>
+ </div>
+ <h3 style="margin-top:22px">el-Kânûn’un genel beslenme kuralları</h3><ul>${RULES.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
+ <div class="warn" style="margin-top:14px">Bu sonuç tarihî bir tıp anlayışına göre hazırlanmıştır ve tıbbi tavsiye değildir. Bir rahatsızlığın, alerjin ya da özel bir diyetin varsa hekime veya diyetisyene danış.</div>
+ <details><summary>Tüm cevaplarım</summary><div class="scroll"><table><thead><tr><th>Bölüm</th><th>Soru</th><th>Cevap</th></tr></thead><tbody>${Q.map((q,i)=>`<tr><td>${esc(q.s)}</td><td>${esc(q.q)}</td><td>${esc(q.o[S.a[i]]?.[0]??'')}</td></tr>`).join('')}</tbody></table></div></details>`;
+ $('morein').innerHTML=h;
+ S.txt=`Mizaç testi sonucu: ${pr.n} (${pr.t}, ${pr.hilt})${str?', '+str+' eğilim':''}.\nSıcak-soğuk: ${(sc.H*100).toFixed(0)}, nemli-kuru: ${(sc.M*100).toFixed(0)} (-100..100).\n${boz?'Son haftalarda bozulma işareti var; dengeleme ilkesi.':'Belirgin bozulma yok; korunma ilkesi.'}\nÖne çıkan: ${fr.good.map(x=>x.f[0]).join(', ')||'temel dengeli gıdalar'}.\nAzaltılacak: ${fr.bad.map(x=>x.f[0]).join(', ')||'yok'}.\nTıbbi tavsiye değildir.`;
+ window.scrollTo(0,0);
+}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(S.txt||'');$('copied').textContent='Sonuç panoya kopyalandı.'}catch(e){$('copied').textContent='Kopyalanamadı; metni seçip kopyalayabilirsin.'}};
+
+$('f0').addEventListener('submit',e=>{
+ e.preventDefault();
+ S.p={age:$('age').value,sex:$('sex').value,sea:$('sea').value,cli:$('cli').value};
+ S.a=[];S.i=0;S.done=0;
+ save();show('qv');renderQ();window.scrollTo(0,0);
+});
+$('resume').onclick=()=>{if(S.done)result();else{show('qv');renderQ()}};
+
+const mo=new Date().getMonth()+1;
+$('sea').value=mo<=2||mo===12?'kis':mo<=5?'ilkbahar':mo<=8?'yaz':'sonbahar';
+const old=load();
+if(old&&old.a.length){S=old;if(S.p.age)$('age').value=S.p.age;if(S.p.sex)$('sex').value=S.p.sex;if(S.p.cli)$('cli').value=S.p.cli;$('resume').classList.remove('hide');$('resume').textContent=S.done?'Son sonucumu göster':'Kaldığım yerden devam et'}
+draw();
+}
+</script>
+</body>
+</html>
